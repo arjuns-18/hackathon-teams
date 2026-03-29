@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Hackathon Team Home</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body data-page="home">
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark">HT</div>
+        <div class="brand-copy">
+          <strong>Hackathon Teams Portal</strong>
+          <span>Team home</span>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <button class="ghost-button" id="studentLogoutButton" type="button">Log out</button>
+      </div>
+    </header>
+
+    <main class="dashboard-view">
+      <section class="content-card welcome-card">
+        <div class="eyebrow">Meet Your Team</div>
+        <h2 id="studentWelcomeTitle">Welcome</h2>
+        <p id="studentWelcomeText">Loading your live team data...</p>
+        <div class="pill-row">
+          <span class="meta-pill" id="teamNamePill">Team</span>
+        </div>
+      </section>
+
+      <section class="content-card intro-card">
+        <div class="section-header">
+          <div>
+            <h3 id="themeTitle">Theme</h3>
+            <p id="themeDescription">Loading challenge theme...</p>
+          </div>
+        </div>
+        <div class="summary-box">
+          <strong>Questions and concerns contact</strong>
+          <p id="contactInfo">27lua@isyedu.org, 27minb@isyedu.org, 27subramaniana@isyedu.or</p>
+        </div>
+      </section>
+
+      <section class="content-card intro-card">
+        <div class="section-header">
+          <div>
+            <h3>Start Here</h3>
+            <p>A quick introduction to help your team get comfortable and get moving fast.</p>
+          </div>
+          <span class="helper-copy" id="homeStatus">Connecting...</span>
+        </div>
+        <div class="intro-grid">
+          <div class="summary-box">
+            <strong>Your mission</strong>
+            <p id="studentMissionText">Meet your teammates, learn who is working beside you, and start thinking about how technology can improve school life.</p>
+          </div>
+          <div class="summary-box">
+            <strong>GitHub setup</strong>
+            <p id="studentTeamIntroText">Install GitHub Desktop and follow a quick setup tutorial so your team can start collaborating smoothly.</p>
+          </div>
+          <div class="summary-box">
+            <strong>What to do first</strong>
+            <p>Introduce yourselves, divide roles, review resources, and start sketching your best idea together.</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="content-card">
+        <div class="section-header">
+          <div>
+            <h3>Meet your teammates</h3>
+            <p>Here is everyone in your team, with the logged-in student clearly highlighted.</p>
+          </div>
+        </div>
+        <div class="members-grid" id="studentMembersGrid"></div>
+      </section>
+
+      <section class="content-card">
+        <div class="section-header">
+          <div>
+            <h3>Essential resources</h3>
+            <p>Links managed from the admin control page.</p>
+          </div>
+        </div>
+        <div class="resources-grid" id="studentResourcesGrid"></div>
+      </section>
+    </main>
+  </div>
+
+  <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>

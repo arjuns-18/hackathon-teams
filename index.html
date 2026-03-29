@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Hackathon Teams Login</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body data-page="login">
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark">HT</div>
+        <div class="brand-copy">
+          <strong>Hackathon Teams Portal</strong>
+          <span>Student login</span>
+        </div>
+      </div>
+    </header>
+
+    <main class="auth-layout">
+      <section class="hero-panel">
+        <div>
+          <div class="eyebrow">Student Portal</div>
+          <h1>Log in to meet your team.</h1>
+          <p>Use your saved student profile to open your team space, check your teammates, and review shared resources.</p>
+        </div>
+        <div class="hero-note">
+          <strong>Ready to start</strong>
+          <span>Once you sign in, you will see your assigned team, the challenge theme, and your shared resources.</span>
+        </div>
+      </section>
+
+      <section class="login-card">
+        <div class="eyebrow">Login</div>
+        <h2>Student sign in</h2>
+        <p>Use the same details the admin entered for your team profile.</p>
+
+        <form class="form-grid" id="studentLoginForm">
+          <div class="field">
+            <label for="studentName">Name</label>
+            <input id="studentName" name="name" type="text" required>
+          </div>
+
+          <div class="field">
+            <label for="studentDob">DOB</label>
+            <input id="studentDob" name="dob" type="date" required>
+          </div>
+
+          <div class="field">
+            <label for="studentSchool">School</label>
+            <select id="studentSchool" name="school" required>
+              <option value="">Choose your school</option>
+              <option value="ISY">ISY</option>
+              <option value="ISM">ISM</option>
+              <option value="YIS">YIS</option>
+              <option value="ILBC">ILBC</option>
+              <option value="Kings Yangon">Kings Yangon</option>
+              <option value="Kings International">Kings International</option>
+            </select>
+          </div>
+
+          <button class="primary-button" id="studentLoginButton" type="submit">Open my dashboard</button>
+        </form>
+
+        <p class="helper-copy" id="studentLoginStatus">Loading Firebase data...</p>
+      </section>
+    </main>
+  </div>
+
+  <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>

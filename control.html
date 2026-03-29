@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Hackathon Admin Control</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body data-page="control">
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark">HT</div>
+        <div class="brand-copy">
+          <strong>Hackathon Teams Portal</strong>
+          <span>Admin control</span>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <button class="ghost-button" id="adminLogoutButton" type="button">Log out</button>
+      </div>
+    </header>
+
+    <main class="dashboard-view">
+      <section class="content-card">
+        <div class="section-header">
+          <div>
+            <div class="eyebrow">Admin Control</div>
+            <h3>Manage teams and resources</h3>
+            <p>Add teams, edit members, and control every essential link students see.</p>
+          </div>
+          <span class="helper-copy" id="adminSaveStatus">Loading live Firestore data...</span>
+        </div>
+      </section>
+
+      <section class="content-card">
+        <div class="section-header">
+          <div>
+            <h3>Theme and Contact</h3>
+            <p>Edit the challenge theme, explanation, and support contacts shown on the student home page.</p>
+          </div>
+        </div>
+        <div class="form-grid" id="settingsEditor"></div>
+      </section>
+
+      <section class="content-card">
+        <div class="section-header">
+          <div>
+            <h3>Student Profiles</h3>
+            <p>These are the saved login profiles students can use right now.</p>
+          </div>
+        </div>
+        <div class="admin-list" id="profilesEditor"></div>
+      </section>
+
+      <section class="content-card">
+        <div class="section-header">
+          <div>
+            <h3>Teams</h3>
+            <p>Each team must contain 3 to 6 members.</p>
+          </div>
+          <button class="secondary-button" id="addTeamButton" type="button">Add team</button>
+        </div>
+        <div class="admin-list" id="teamsEditor"></div>
+      </section>
+
+      <section class="content-card">
+        <div class="section-header">
+          <div>
+            <h3>Essential resources</h3>
+            <p>These links show up on the student home page.</p>
+          </div>
+          <button class="secondary-button" id="addResourceButton" type="button">Add link</button>
+        </div>
+        <div class="admin-list" id="resourcesEditor"></div>
+      </section>
+    </main>
+  </div>
+
+  <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
