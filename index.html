@@ -19,6 +19,9 @@
           <span>Student login</span>
         </div>
       </div>
+      <div class="topbar-actions">
+        <a class="ghost-button" href="admin.html">Admin sign in</a>
+      </div>
     </header>
 
     <main class="auth-layout">
@@ -46,20 +49,11 @@
           </div>
 
           <div class="field">
-            <label for="studentDob">DOB</label>
-            <input id="studentDob" name="dob" type="date" required>
-          </div>
-
-          <div class="field">
             <label for="studentSchool">School</label>
             <select id="studentSchool" name="school" required>
               <option value="">Choose your school</option>
               <option value="ISY">ISY</option>
-              <option value="ISM">ISM</option>
-              <option value="YIS">YIS</option>
-              <option value="ILBC">ILBC</option>
-              <option value="Kings Yangon">Kings Yangon</option>
-              <option value="Kings International">Kings International</option>
+              <option value="Thalun">Thalun</option>
             </select>
           </div>
 
@@ -74,6 +68,7 @@
   <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-storage-compat.js"></script>
   <script src="script.js"></script>
 </body>
 </html>

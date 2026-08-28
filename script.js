@@ -9,10 +9,11 @@ const firebaseConfig = {
 firebase.initializeApp(firebaseConfig);
 
 const db = firebase.firestore();
+const storage = firebase.storage();
 const contentRef = db.collection("app").doc("content");
 const membersRef = db.collection("members");
 
-const schools = ["ISY", "ISM", "YIS", "ILBC", "Kings Yangon", "Kings International"];
+const schools = ["ISY", "Thalun"];
 const socialPlatforms = ["Instagram", "Discord", "Snapchat", "TikTok"];
 const testerAdminUsername = "admin";
 const testerAdminPassword = "a.Mik18.[4]-18_v0!d-$%NYY";
@@ -42,25 +43,12 @@ function initLoginPage() {
   const form = document.getElementById("studentLoginForm");
   const status = document.getElementById("studentLoginStatus");
   const loginButton = document.getElementById("studentLoginButton");
-  let tapCount = 0;
-  let tapTimer = null;
-
   if (!form || !status || !loginButton) return;
-
-  loginButton.addEventListener("click", () => {
-    tapCount += 1;
-    if (tapTimer) clearTimeout(tapTimer);
-    tapTimer = setTimeout(() => {
-      tapCount = 0;
-      tapTimer = null;
-    }, 1600);
-    if (tapCount >= 5) window.location.href = "admin.html";
-  });
 
   subscribePortalData({
     onReady: () => {
       status.textContent = state.memberProfiles.length
-        ? "Profiles loaded from Firebase. Enter your exact name, DOB, and school."
+        ? "Profiles loaded from Firebase. Enter your exact name and school."
         : "No student profiles exist yet. Save teams from the admin page first.";
     },
     onError: (error) => {
@@ -74,13 +62,12 @@ function initLoginPage() {
     const formData = new FormData(form);
     const credentials = {
       name: String(formData.get("name") || "").trim(),
-      dob: String(formData.get("dob") || "").trim(),
       school: String(formData.get("school") || "").trim()
     };
 
     const match = findStudentProfile(credentials);
     if (!match) {
-      status.textContent = "No matching saved profile was found. Check the exact name, DOB, and school.";
+      status.textContent = "No matching saved profile was found. Check the exact name and school.";
       return;
     }
 
@@ -218,7 +205,7 @@ function initControlPage() {
 
   addResourceButton.addEventListener("click", () => {
     ensureDraft();
-    state.adminDraft.resources.push({ id: uid(), tag: "", title: "", description: "", url: "" });
+    state.adminDraft.resources.push({ id: uid(), tag: "", title: "", description: "", url: "", imageUrl: "" });
     renderControlEditors(settingsEditor, profilesEditor, teamsEditor, resourcesEditor);
     queueAutosave();
   });
@@ -320,7 +307,7 @@ function renderProfilesEditor(container) {
     pill.className = "profile-pill";
     pill.innerHTML = `
       <strong>${escapeHtml(entry.member.name || "Unnamed profile")}</strong>
-      <div class="team-size-note">${escapeHtml(entry.teamName || "Untitled team")} • ${escapeHtml(entry.member.dob)} • ${escapeHtml(entry.member.school)}</div>
+      <div class="team-size-note">${escapeHtml(entry.teamName || "Untitled team")} • ${escapeHtml(entry.member.school)}</div>
     `;
     container.appendChild(pill);
   });
@@ -397,10 +384,6 @@ function renderTeamsEditor(container) {
                 ${schools.map((school) => `<option value="${escapeAttribute(school)}" ${school === member.school ? "selected" : ""}>${escapeHtml(school)}</option>`).join("")}
               </select>
             </div>
-            <div class="field">
-              <label>DOB</label>
-              <input type="date" value="${escapeAttribute(member.dob)}" data-member="${team.id}:${member.id}" data-key="dob">
-            </div>
           </div>
           <div class="inline-member-row">
             <div class="field">
@@ -475,7 +458,13 @@ function renderResourcesEditor(container) {
           <label>URL</label>
           <input type="url" value="${escapeAttribute(resource.url)}" data-resource="${resource.id}" data-key="url">
         </div>
+        <div class="field">
+          <label for="resource-image-${resource.id}">Image (optional, max 5 MB)</label>
+          <input id="resource-image-${resource.id}" type="file" accept="image/*" data-resource-image="${resource.id}">
+          <span class="helper-copy" data-upload-status="${resource.id}">${resource.imageUrl ? "Image uploaded." : "Choose an image to upload."}</span>
+        </div>
       </div>
+      ${resource.imageUrl ? `<img class="resource-image-preview" src="${escapeAttribute(resource.imageUrl)}" alt="Preview for ${escapeAttribute(resource.title || "resource")}">` : ""}
     `;
     container.appendChild(card);
   });
@@ -595,7 +584,40 @@ function bindResourceEditor(container) {
   container.querySelectorAll("[data-resource]").forEach((input) => {
     input.addEventListener("input", (event) => {
       const resource = state.adminDraft.resources.find((item) => item.id === event.target.dataset.resource);
-      if (resource) resource[event.target.dataset.key] = event.target.value;
+      if (!resource) return;
+      resource[event.target.dataset.key] = event.target.value;
+      queueAutosave();
+    });
+  });
+
+  container.querySelectorAll("[data-resource-image]").forEach((input) => {
+    input.addEventListener("change", async (event) => {
+      const file = event.target.files?.[0];
+      const resource = state.adminDraft.resources.find((item) => item.id === event.target.dataset.resourceImage);
+      const uploadStatus = container.querySelector(`[data-upload-status="${CSS.escape(event.target.dataset.resourceImage)}"]`);
+      if (!file || !resource || !uploadStatus) return;
+      if (!file.type.startsWith("image/")) {
+        uploadStatus.textContent = "Please choose an image file.";
+        event.target.value = "";
+        return;
+      }
+      if (file.size > 5 * 1024 * 1024) {
+        uploadStatus.textContent = "Images must be 5 MB or smaller.";
+        event.target.value = "";
+        return;
+      }
+
+      uploadStatus.textContent = "Uploading image...";
+      try {
+        const path = `resource-images/${resource.id}/${Date.now()}-${safeFileName(file.name)}`;
+        const snapshot = await storage.ref(path).put(file, { contentType: file.type });
+        resource.imageUrl = await snapshot.ref.getDownloadURL();
+        uploadStatus.textContent = "Image uploaded. Saving resource...";
+        queueAutosave();
+        renderResourcesEditor(container);
+      } catch (error) {
+        uploadStatus.textContent = `Image upload failed: ${error.message}`;
+      }
     });
   });
 
@@ -711,6 +733,7 @@ function renderResources(container, resources) {
     const card = document.createElement("article");
     card.className = "resource-card";
     card.innerHTML = `
+      ${resource.imageUrl ? `<img class="resource-image" src="${escapeAttribute(resource.imageUrl)}" alt="${escapeAttribute(resource.title || "Resource image")}">` : ""}
       <span class="resource-tag">${escapeHtml(resource.tag || "Resource")}</span>
       <h4>${escapeHtml(resource.title || "Untitled link")}</h4>
       <p>${escapeHtml(resource.description || "No description yet.")}</p>
@@ -722,12 +745,10 @@ function renderResources(container, resources) {
 
 function findStudentProfile(credentials) {
   const targetName = normalizeLookup(credentials.name);
-  const targetDob = normalizeLookup(credentials.dob);
   const targetSchool = normalizeLookup(credentials.school);
 
   const member = state.memberProfiles.find((profile) =>
     profile.nameKey === targetName
-    && profile.dobKey === targetDob
     && profile.schoolKey === targetSchool
   );
 
@@ -804,7 +825,8 @@ function normalizeResource(resource) {
     tag: String(resource.tag || "").trim(),
     title: String(resource.title || "").trim(),
     description: String(resource.description || "").trim(),
-    url: String(resource.url || "").trim()
+    url: String(resource.url || "").trim(),
+    imageUrl: String(resource.imageUrl || "").trim()
   };
 }
 
@@ -821,8 +843,8 @@ function validateDraft(draft) {
     }
 
     for (const member of team.members) {
-      if (!String(member.name || "").trim() || !String(member.dob || "").trim() || !String(member.school || "").trim()) {
-        return { ok: false, message: `Every member in "${team.name}" needs a name, school, and DOB.` };
+      if (!String(member.name || "").trim() || !String(member.school || "").trim()) {
+        return { ok: false, message: `Every member in "${team.name}" needs a name and school.` };
       }
       if (member.profileEnabled && !String(member.email || "").trim()) {
         return { ok: false, message: `${member.name} needs an email before you can create a student profile.` };
@@ -879,7 +901,8 @@ function sanitizeDraft(draft) {
         tag: String(resource.tag || "").trim(),
         title: String(resource.title || "").trim(),
         description: String(resource.description || "").trim(),
-        url: String(resource.url || "").trim()
+        url: String(resource.url || "").trim(),
+        imageUrl: String(resource.imageUrl || "").trim()
       })),
     settings: {
       themeTitle: String(draft.settings.themeTitle || "").trim(),
@@ -992,6 +1015,13 @@ function normalizeUrl(value) {
   if (!trimmed) return "#";
   if (/^https?:\/\//i.test(trimmed)) return trimmed;
   return `https://${trimmed}`;
+}
+
+function safeFileName(value) {
+  return String(value || "image")
+    .toLowerCase()
+    .replace(/[^a-z0-9._-]+/g, "-")
+    .replace(/^-+|-+$/g, "") || "image";
 }
 
 function looksLikeEmail(value) {
